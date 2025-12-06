@@ -1,0 +1,243 @@
+﻿@model SIMS.Models.Student
+@{
+    ViewData["Title"] = "Student Details";
+}
+
+<div class="container-fluid px-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <div class="card shadow-lg border-0 mt-4 mb-5">
+                <div class="card-header bg-gradient-info text-white py-4">
+                    <h4 class="mb-0"><i class="fas fa-user-graduate me-2"></i>Student Profile</h4>
+                    <small>Complete student information</small>
+                </div>
+                <div class="card-body p-4">
+
+                    @* Thông báo nếu là User xem profile người khác *@
+                    @if (ViewBag.IsOtherStudent == true)
+                    {
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Privacy Notice:</strong> You can only view your own GPA. Other students' GPA is hidden for privacy protection.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (TempData["InfoMessage"] != null)
+                    {
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>@TempData["InfoMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <!-- Student Header -->
+                    <div class="text-center mb-4 pb-4 border-bottom">
+                        <div class="mb-3">
+                            <i class="fas fa-user-circle fa-5x text-primary"></i>
+                        </div>
+                        <h2 class="text-primary mb-2">@Model.FullName</h2>
+                        <h4><span class="badge bg-success px-4 py-2">@Model.StudentCode</span></h4>
+                        <p class="text-muted">@Model.Email</p>
+                        @if (ViewBag.IsOwnProfile == true)
+                        {
+                            <span class="badge bg-info"><i class="fas fa-user-check me-1"></i>Your Profile</span>
+                        }
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card border-start border-primary border-4">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-2"><i class="fas fa-calendar-alt me-1"></i>Year</h6>
+                                    <h4 class="mb-0">
+                                        @if (Model.EnrollmentYear.HasValue)
+                                        {
+                                            <span class="badge bg-primary">@Model.EnrollmentYear</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">N/A</span>
+                                        }
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-start border-info border-4">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-2"><i class="fas fa-chart-line me-1"></i>GPA</h6>
+                                    <h4 class="mb-0">
+                                        @* Kiểm tra quyền xem GPA *@
+                                        @if (ViewBag.HideGPA == true)
+                                        {
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-lock me-1"></i>Hidden
+                                            </span>
+                                            <small class="d-block text-muted mt-1">Privacy Protected</small>
+                                        }
+                                        else
+                                        {
+                                            @if (Model.GPA.HasValue)
+                                            {
+                                                var gpaClass = Model.GPA.Value >= 3.5m ? "success" :
+                                                Model.GPA.Value >= 2.5m ? "info" : "warning";
+                                                <span class="badge bg-@gpaClass fs-5">@Model.GPA.Value.ToString("F2")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">N/A</span>
+                                            }
+                                        }
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-start border-warning border-4">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-2"><i class="fas fa-book me-1"></i>Major</h6>
+                                    <h6 class="mb-0">
+                                        @if (!string.IsNullOrEmpty(Model.Major))
+                                        {
+                                            <span class="badge bg-info text-dark">@Model.Major</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">N/A</span>
+                                        }
+                                    </h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-start border-success border-4">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-2"><i class="fas fa-toggle-on me-1"></i>Status</h6>
+                                    <h4 class="mb-0">
+                                        @if (Model.IsActive)
+                                        {
+                                            <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary"><i class="fas fa-times-circle me-1"></i>Inactive</span>
+                                        }
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Information -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-light"><h6 class="mb-0"><i class="fas fa-id-card me-2"></i>Personal Information</h6></div>
+                                <div class="card-body">
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-5">Date of Birth:</dt>
+                                        <dd class="col-sm-7">
+                                            @if (Model.DateOfBirth.HasValue)
+                                            {
+                                                @Model.DateOfBirth.Value.ToString("dd/MM/yyyy")
+                                                var age = DateTime.Now.Year - Model.DateOfBirth.Value.Year;
+                                                <small class="text-muted">(@age years)</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">N/A</span>
+                                            }
+                                        </dd>
+
+                                        <dt class="col-sm-5">Gender:</dt>
+                                        <dd class="col-sm-7">@(Model.Gender ?? "N/A")</dd>
+
+                                        <dt class="col-sm-5">Phone:</dt>
+                                        <dd class="col-sm-7">@(Model.Phone ?? "N/A")</dd>
+
+                                        <dt class="col-sm-5">Address:</dt>
+                                        <dd class="col-sm-7">@(Model.Address ?? "N/A")</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-light"><h6 class="mb-0"><i class="fas fa-clock me-2"></i>Timeline</h6></div>
+                                <div class="card-body">
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-5">Created:</dt>
+                                        <dd class="col-sm-7">
+                                            <i class="far fa-calendar-plus me-1"></i>
+                                            @Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")
+                                        </dd>
+
+                                        @if (Model.UpdatedDate.HasValue)
+                                        {
+                                            <dt class="col-sm-5">Last Updated:</dt>
+                                            <dd class="col-sm-7">
+                                                <i class="far fa-calendar-check me-1"></i>
+                                                @Model.UpdatedDate.Value.ToString("dd/MM/yyyy HH:mm")
+                                            </dd>
+                                        }
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="card">
+                            <div class="card-header bg-light"><h6 class="mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h6></div>
+                            <div class="card-body">
+                                <p class="mb-0">@Model.Notes</p>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Actions -->
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                        @if (User.IsInRole("Administrator"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.StudentId" class="btn btn-warning btn-lg text-dark">
+                                <i class="fas fa-edit me-2"></i>Edit
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.StudentId" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash me-2"></i>Delete
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .bg-gradient-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .bg-gradient-info {
+            background: linear-gradient(135deg, #0dcaf0 0%, #0891b2 100%);
+        }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            }
+    </style>
+}
